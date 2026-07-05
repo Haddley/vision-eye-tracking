@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Vision Eye Tracking v0.1 — Gaze Target Training</title>
+  <style>
+    :root { color-scheme: dark; }
+    body { margin: 0; font-family: -apple-system, system-ui, sans-serif; background: #101216; color: #eee; }
+    main { max-width: 640px; margin: 0 auto; padding: 24px 16px 60px; }
+    h1 { font-size: 1.5rem; }
+    .card { background: #1a1e26; border-radius: 12px; padding: 16px; margin: 14px 0; }
+    button { font-size: 1.05rem; padding: 12px 20px; border-radius: 10px; border: none; cursor: pointer; }
+    button.primary { background: #2f7fe8; color: white; font-weight: 600; }
+    button.secondary { background: #2a3140; color: #ddd; }
+    label { display: block; margin: 10px 0 4px; color: #aab; font-size: .9rem; }
+    input, select { font-size: 1rem; padding: 8px 10px; border-radius: 8px; border: 1px solid #333a48; background: #12151c; color: #eee; width: 100%; box-sizing: border-box; }
+    table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+    td, th { text-align: left; padding: 6px 4px; border-bottom: 1px solid #2a2f3a; }
+    .muted { color: #99a; font-size: .85rem; }
+    .notice { background: #2a2436; border-left: 3px solid #a575f0; padding: 10px 12px; border-radius: 6px; font-size: .9rem; }
+    #activityChecklist label { display: flex; align-items: center; gap: 8px; margin: 7px 0; color: #eee; font-size: .95rem; }
+    #activityChecklist input { width: auto; }
+    #unsupported { color: #f6a; display: none; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Vision Eye Tracking <span class="muted">v0.1</span> — Gaze Target Training</h1>
+    <p class="muted">Eye-movement exercises against a floating bead — the same red bead as the
+      <a href="https://haddley.github.io/vision-home/">Vision Home</a> Brock string, without the
+      string. Built on a proposed <b>eye-tracking extension for WebXR</b> (see
+      <code>RESEARCH.md</code> in the repo): follow the bead with your eyes while the app measures
+      fixation stability, pursuit quality, and saccade latency.</p>
+
+    <p class="notice">No headset browser exposes real eye-gaze to WebXR today — including the
+      Quest Pro's. Until one does (or the companion bridge app exists), the <b>simulated</b>
+      provider stands in: it follows your head, not your eyes, and sessions are marked as such in
+      the record. Simulated sessions exercise the software; they say nothing about your vision.</p>
+
+    <div class="card">
+      <label for="patientName">Your name (for the session record)</label>
+      <input id="patientName" placeholder="e.g. Neil" />
+
+      <label for="gazeProvider">Gaze source</label>
+      <select id="gazeProvider">
+        <option value="auto" selected>Auto (bridge if a URL is set, else simulated)</option>
+        <option value="simulated">Simulated (head-forward — for development)</option>
+        <option value="bridge">Companion app bridge (WebSocket)</option>
+      </select>
+      <label for="bridgeUrl">Bridge WebSocket URL (companion app)</label>
+      <input id="bridgeUrl" placeholder="ws://localhost:8765/gaze" />
+
+      <label style="margin-top:14px"><input type="checkbox" id="showGazeCursor" style="width:auto; margin-right:8px" checked />
+        Show gaze cursor (a faint blue dot where the gaze source thinks you're looking)</label>
+      <p class="muted">Useful while developing; consider turning it off for real exercises — a
+        visible cursor can tempt the eyes into chasing it.</p>
+
+      <label style="margin-top:14px">Today's exercises</label>
+      <div id="activityChecklist">
+        <label><input type="checkbox" id="actFixation" checked /> Steady fixation</label>
+        <label><input type="checkbox" id="actPursuit" checked /> Smooth pursuit</label>
+        <label><input type="checkbox" id="actSaccades" checked /> Saccades</label>
+      </div>
+
+      <p style="margin-top:16px">
+        <button id="startBtn" class="primary">Start session (VR)</button>
+      </p>
+      <p id="unsupported">This browser doesn't support WebXR VR sessions. Open this page in your
+        headset's browser (e.g. the Quest browser).</p>
+    </div>
+
+    <div class="card">
+      <h3 style="margin-top:0">Past sessions</h3>
+      <table id="recordsTable"><thead>
+        <tr><th>Date</th><th>Gaze source</th><th>Summary</th></tr>
+      </thead><tbody></tbody></table>
+      <p>
+        <button id="downloadBtn">Download records (JSON)</button>
+      </p>
+      <p class="muted">Records never leave this device unless you share them.</p>
+    </div>
+  </main>
+  <script type="module" src="./main.js"></script>
+</body>
+</html>
